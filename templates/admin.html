@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Panel de Administración - Gym</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; text-align: center; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        input { display: block; margin: 10px auto; padding: 10px; width: 250px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #218838; }
+        a { text-decoration: none; color: #007bff; display: block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h1>⚙️ Panel de Control del Gimnasio</h1>
+    
+    <div class="card">
+        <h3>Registrar Nuevo Socio</h3>
+        <form action="/registrar_alumno_web" method="POST">
+            <input type="text" name="nombre" placeholder="Nombre completo" required>
+            <input type="text" name="dni" placeholder="DNI (sin puntos)" required>
+            <input type="number" name="edad" placeholder="Edad" required>
+            <button type="submit">Guardar Socio</button>
+        </form>
+    </div>
+
+    <hr>
+    <div class="card" style="margin-top: 20px; background: #e9ecef;">
+    <h3>Gestión de Entrenamientos</h3>
+    <a href="/asignar" style="background: #007bff; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block;">
+        ➕ Asignar Nuevo Ejercicio
+    </a>
+    </div>
+
+    <hr>
+    <a href="/">Volver a la página de inicio (Buscador)</a>
+</body>
+</html>

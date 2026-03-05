@@ -7,12 +7,13 @@ def crear_base_de_datos():
 
     # 2. Tabla de ALUMNOS (Control de acceso y fecha de vencimiento)
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS alumnos (
-            dni TEXT PRIMARY KEY,
-            nombre TEXT NOT NULL,
-            vencimiento DATE NOT NULL
-        )
-    ''')
+    CREATE TABLE IF NOT EXISTS alumnos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        dni TEXT UNIQUE NOT NULL,
+        edad INTEGER
+    )
+''')
 
     # 3. Tabla de EJERCICIOS (El catálogo para que el profesor elija)
     cursor.execute('''
