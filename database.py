@@ -11,7 +11,8 @@ def crear_base_de_datos():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nombre TEXT NOT NULL,
         dni TEXT UNIQUE NOT NULL,
-        edad INTEGER
+        edad INTEGER,
+        password TEXT NOT NULL  -- <-- NUEVA COLUMNA
     )
 ''')
 

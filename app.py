@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 
 # Inicializamos la aplicación Flask
@@ -23,8 +23,27 @@ def obtener_rutina_db(dni):
 
 @app.route('/')
 def inicio():
-    """ Es la página de entrada (la raíz). Por ahora solo muestra un texto """
-    return "<h1>Bienvenido al Gym de Messi. Ve a /rutina/102030</h1>"
+    # Ahora la página de inicio es el Login
+    return render_template('login.html')
+
+@app.route('/login', methods=['POST'])
+def procesar_login():
+    dni = request.form['dni']
+    password = request.form['password']
+
+    conexion = sqlite3.connect('gimnasio.db')
+    cursor = conexion.cursor()
+    # Buscamos al alumno que coincida con DNI Y Password
+    cursor.execute('SELECT * FROM alumnos WHERE dni = ? AND password = ?', (dni, password))
+    alumno = cursor.fetchone()
+    conexion.close()
+
+    if alumno:
+        # Si existe, lo mandamos a ver su rutina
+        return redirect(f'/rutina/{dni}')
+    else:
+        # Si los datos están mal, lo mandamos de vuelta al login con un error
+        return "<h1>❌ DNI o Contraseña incorrectos</h1><a href='/'>Reintentar</a>"
 
 @app.route('/rutina/<dni>')
 def ver_rutina(dni):
@@ -42,37 +61,41 @@ def admin_panel():
 
 @app.route('/registrar_alumno_web', methods=['POST'])
 def registrar_alumno_web():
-    """ Procesa el formulario de registro de nuevos socios """
-    # 'request.form' atrapa lo que el usuario escribió en los cuadritos del HTML
     nombre = request.form['nombre']
     dni = request.form['dni']
     edad = request.form['edad']
+    password = request.form['password'] # <--- Atrapamos la clave
 
     try:
         conexion = sqlite3.connect('gimnasio.db')
         cursor = conexion.cursor()
-        # Insertamos el nuevo socio en la tabla alumnos
-        cursor.execute('INSERT INTO alumnos (nombre, dni, edad) VALUES (?, ?, ?)', (nombre, dni, edad))
-        conexion.commit() # ¡IMPORTANTE! Guarda los cambios físicamente en el archivo .db
+        # Agregamos 'password' y un '?' extra en la orden SQL
+        cursor.execute('''
+            INSERT INTO alumnos (nombre, dni, edad, password) 
+            VALUES (?, ?, ?, ?)
+        ''', (nombre, dni, edad, password))
+        
+        conexion.commit()
         conexion.close()
-        return "<h1>✅ Alumno registrado con éxito</h1><a href='/admin'>Volver al panel</a>"
+        return "<h1>✅ Socio creado con clave!</h1><a href='/admin'>Volver</a>"
     except Exception as e:
-        # Si algo falla (ej: DNI repetido), nos avisa el porqué
-        return f"<h1>❌ Error al registrar: {e}</h1><a href='/admin'>Reintentar</a>"
+        return f"<h1>❌ Error: {e}</h1>"
 
 # --- SECCIÓN: GESTIÓN DE EJERCICIOS (Asignar rutinas) ---
 
 @app.route('/asignar')
 def vista_asignar():
-    """ Prepara el formulario para asignar un ejercicio a un alumno """
     conexion = sqlite3.connect('gimnasio.db')
     cursor = conexion.cursor()
-    # Traemos los nombres de todos los ejercicios para llenar el menú desplegable
+    
     cursor.execute('SELECT nombre FROM ejercicios')
-    lista_ejercicios = cursor.fetchall()
+    ejercicios = [f[0] for f in cursor.fetchall()]
+    
+    cursor.execute('SELECT nombre, dni FROM alumnos')
+    alumnos = cursor.fetchall() 
+    
     conexion.close()
-    # Pasamos la lista de ejercicios al HTML para que el admin elija uno
-    return render_template('asignar.html', ejercicios=lista_ejercicios)
+    return render_template('asignar.html', ejercicios=ejercicios, alumnos=alumnos)
 
 @app.route('/guardar_rutina_web', methods=['POST'])
 def guardar_rutina_web():
@@ -94,6 +117,14 @@ def guardar_rutina_web():
     conexion.commit()
     conexion.close()
     return "<h1>✅ Rutina asignada correctamente</h1><a href='/admin'>Volver al Panel</a>"
+
+@app.route('/logout')
+def logout():
+    """ 
+    Esta función saca al socio de su rutina 
+    y lo manda de vuelta a la pantalla de Login.
+    """
+    return redirect(url_for('inicio'))
 
 # --- EL ARRANQUE ---
 if __name__ == '__main__':
