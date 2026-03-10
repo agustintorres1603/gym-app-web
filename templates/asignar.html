@@ -3,53 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <title>Asignar Rutina - Gym de Messi</title>
+    <title>Asignar Planificación - SGE</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; text-align: center; padding: 40px; }
         .card-form { background: white; padding: 30px; display: inline-block; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 500px; }
-        label { text-align: left; display: block; font-weight: bold; margin-top: 15px; color: #333; }
-        select, input { margin-top: 5px; }
-        .btn-primary { background: #007bff; border: none; padding: 12px; font-weight: bold; margin-top: 25px; }
-        .btn-link { color: #6c757d; text-decoration: none; margin-top: 15px; display: inline-block; }
+        label { text-align: left; display: block; font-weight: bold; margin-top: 15px; color: #444; }
+        .btn-primary { background: #0069d9; border: none; padding: 12px; font-weight: bold; margin-top: 25px; }
     </style>
 </head>
 <body>
-
     <div class="card-form">
-        <h1 class="mb-4">📋 Asignar Ejercicio</h1>
-        
+        <h2 class="mb-4">📋 Planificación de Entrenamiento</h2>
         <form action="/guardar_rutina_web" method="POST">
-            
-            <label>👤 Seleccionar Socio:</label>
+            <label>👤 Identificación del Socio:</label>
             <select name="dni" class="form-select" required>
-                <option value="" disabled selected>-- Elegí un alumno --</option>
+                <option value="" disabled selected>-- Seleccionar Alumno --</option>
                 {% for alu in alumnos %}
                     <option value="{{ alu[1] }}">{{ alu[0] }} (DNI: {{ alu[1] }})</option>
                 {% endfor %}
             </select>
 
-            <label>🏋️‍♂️ Ejercicio del Catálogo:</label>
+            <label>🏋️‍♂️ Selección de Ejercicio:</label>
             <select name="ejercicio" class="form-select" required>
-                <option value="" disabled selected>-- Elegí un ejercicio --</option>
+                <option value="" disabled selected>-- Catálogo Oficial --</option>
                 {% for ej in ejercicios %}
                     <option value="{{ ej }}">{{ ej }}</option>
                 {% endfor %}
             </select>
 
-            <label>📅 Día de la semana:</label>
+            <label>📅 Bloque de Entrenamiento:</label>
             <select name="dia" class="form-select" required>
-                <option value="" disabled selected>-- Seleccioná el número de día --</option>
-                <option value="Día 1">Día 1</option>
-                <option value="Día 2">Día 2</option>
-                <option value="Día 3">Día 3</option>
-                <option value="Día 4">Día 4</option>
-                <option value="Día 5">Día 5</option>
-                <option value="Día 6">Día 6</option>
-                <option value="Día 7">Día 7</option>
+                <option value="" disabled selected>-- Seleccionar Día --</option>
+                {% for i in range(1, 8) %}<option value="Día {{i}}">Día {{i}}</option>{% endfor %}
             </select>
 
             <hr class="my-4">
-
             <div class="row">
                 <div class="col-6">
                     <label>🔢 Series:</label>
@@ -60,15 +48,11 @@
                     <input type="number" name="reps" class="form-control" placeholder="Ej: 12" required>
                 </div>
             </div>
-
-            <label>⚖️ Peso / Carga:</label>
-            <input type="text" name="peso" class="form-control" placeholder="Ej: 50kg o Al fallo" required>
-            
-            <button type="submit" class="btn btn-primary w-100">Guardar en Rutina</button>
+            <label>⚖️ Carga / Observaciones:</label>
+            <input type="text" name="peso" class="form-control" placeholder="Ej: 60kg / Al fallo" required>
+            <button type="submit" class="btn btn-primary w-100">Registrar en Expediente</button>
         </form>
-
-        <a href="/admin" class="btn btn-link">← Cancelar y volver al panel</a>
+        <a href="/admin" class="btn btn-link mt-3 text-secondary">← Volver al Panel Principal</a>
     </div>
-
 </body>
 </html>
